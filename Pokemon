@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Mini Pokémon 2D Web</title>
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.60.0/dist/phaser.js"></script>
+  <style>
+    body { margin:0; padding:0; }
+    canvas { display:block; margin:0 auto; }
+  </style>
+</head>
+<body>
+<script>
+const config = {
+  type: Phaser.AUTO,
+  width: 800,
+  height: 600,
+  physics: { default: 'arcade', arcade: { debug: false } },
+  scene: { preload, create, update }
+};
+
+const game = new Phaser.Game(config);
+let player;
+let cursors;
+let monsters;
+let encounterText;
+
+function preload() {
+  this.load.image('player', 'https://i.imgur.com/6W3rA.png'); // Sprite do jogador
+  this.load.image('grass', 'https://i.imgur.com/4j0Jz.png'); // Tile de grama
+  this.load.image('monster', 'https://i.imgur.com/2G2h0.png'); // Monstro
+}
+
+function create() {
+  // Mapa simples de grama
+  this.add.tileSprite(400, 300, 800, 600, 'grass');
+
+  // Jogador
+  player = this.physics.add.sprite(400, 300, 'player');
+  player.setCollideWorldBounds(true);
+
+  // Criar grupo de monstros
+  monsters = this.physics.add.group({
+    key: 'monster',
+    repeat: 4,
+    setXY: { x: 100, y: 100, stepX: 150, stepY: 100 }
+  });
+
+  // Collider jogador <-> monstros
+  this.physics.add.overlap(player, monsters, encounterMonster, null, this);
+
+  // Controles
+  cursors = this.input.keyboard.createCursorKeys();
+
+  // Texto de encontro
+  encounterText = this.add.text(10, 10, '', { fontSize: '20px', fill: '#fff' });
+}
+
+function update() {
+  player.setVelocity(0);
+
+  if (cursors.left.isDown) player.setVelocityX(-200);
+  else if (cursors.right.isDown) player.setVelocityX(200);
+
+  if (cursors.up.isDown) player.setVelocityY(-200);
+  else if (cursors.down.isDown) player.setVelocityY(200);
+}
+
+function encounterMonster(player, monster) {
+  const monstersList = ['Charmander', 'Bulbasaur', 'Squirtle', 'Pikachu'];
+  const index = Phaser.Math.Between(0, monstersList.length - 1);
+  encounterText.setText('Um ' + monstersList[index] + ' selvagem apareceu!');
+
+  // Move o monstro pra outro lugar
+  monster.x = Phaser.Math.Between(50, 750);
+  monster.y = Phaser.Math.Between(50, 550);
+}
+</script>
+</body>
+</html>
